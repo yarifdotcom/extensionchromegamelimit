@@ -10,13 +10,14 @@ Chrome extension untuk membatasi durasi akses ke situs game yang dipilih. Timer 
 4. Buka menu extension **Game Time Guardian** untuk melihat timer dan mengaktifkan atau menonaktifkannya.
 5. Pilih **Kelola situs & durasi** untuk membuka halaman admin.
 
-Halaman admin menampilkan ringkasan status, batas sesi, dan situs terdaftar. Tambahkan atau hapus situs, pilih durasi, lalu tekan **Simpan aturan**. Daftar awal memuat `crazygames.com` dan `playgama.com`. Subdomain otomatis ikut cocok; `example.com` juga mencocokkan `www.example.com`.
+Halaman admin menampilkan ringkasan status, batas sesi, dan situs terdaftar. Tambahkan atau hapus situs, pilih durasi dan maksimum sesi harian (1, 5, 6, 8, 10, 25, atau 50), lalu tekan **Simpan aturan**. Hitungan sesi hari ini dapat dilihat dan direset dari halaman yang sama. Daftar awal memuat `crazygames.com` dan `playgama.com`. Subdomain otomatis ikut cocok; `example.com` juga mencocokkan `www.example.com`.
 
 Saat pertama mengatur situs, pilih **Aktifkan timer di situs** lalu izinkan akses untuk domain yang dipantau pada dialog Chrome. Banner kecil dengan sisa waktu akan tampil di halaman situs tersebut. Jika izin ditolak, batas waktu dan pengalihan saat waktu habis tetap berjalan, tetapi banner di halaman tidak ditampilkan.
 
 ## Perilaku
 
 - Timer default 15 menit dan dapat diubah dari 1 sampai 60 menit melalui halaman admin.
+- Maksimum sesi default 5 kali per hari untuk seluruh situs terpantau. Setiap sesi timer baru dihitung satu kali; setelah batas tercapai, situs terpantau dialihkan ke halaman peringatan sampai hari berikutnya atau hitungan direset.
 - Timer akumulatif untuk situs yang dipantau, dan dijeda ketika tab tidak aktif atau browser kehilangan fokus.
 - Reload halaman atau berpindah antar domain terpantau tidak menghentikan sesi; membuka domain yang tidak terdaftar menjeda timer.
 - Menutup jendela Chrome tempat sesi dimulai mereset timer. Saat Chrome dibuka kembali, sesi dimulai lagi dari awal ketika situs terpantau dibuka.

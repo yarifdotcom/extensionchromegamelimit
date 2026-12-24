@@ -1,6 +1,9 @@
 const enabledInput = document.querySelector("#enabled");
 const enabledLabel = document.querySelector("#enabled-label");
 const durationInput = document.querySelector("#duration");
+const maxDailySessionsInput = document.querySelector("#max-daily-sessions");
+const dailySessionCount = document.querySelector("#daily-session-count");
+const resetDailySessionsButton = document.querySelector("#reset-daily-sessions");
 const newSiteInput = document.querySelector("#new-site");
 const siteRows = document.querySelector("#site-rows");
 const emptySites = document.querySelector("#empty-sites");
@@ -25,8 +28,14 @@ function currentSnapshot() {
   return JSON.stringify({
     enabled: enabledInput.checked,
     durationMinutes: Number(durationInput.value),
+    maxDailySessions: Number(maxDailySessionsInput.value),
     sites
   });
+}
+
+function updateDailySessionCount(state) {
+  dailySessionCount.textContent = `Hari ini: ${state.dailySessionCount} dari ${state.maxDailySessions} sesi`;
+  resetDailySessionsButton.disabled = state.dailySessionCount === 0;
 }
 
 function updateDirtyState() {
@@ -105,8 +114,10 @@ async function loadAdminSettings() {
   sites = [...state.sites];
   enabledInput.checked = state.enabled;
   durationInput.value = String(state.durationMinutes);
+  maxDailySessionsInput.value = String(state.maxDailySessions);
   renderSites();
   updateSummary();
+  updateDailySessionCount(state);
   savedSnapshot = currentSnapshot();
   updateDirtyState();
   const hasAccess = sites.length > 0 && await chrome.permissions.contains({ origins: originPatterns(sites) });
@@ -150,6 +161,12 @@ durationInput.addEventListener("change", () => {
   updateSummary();
   updateDirtyState();
 });
+maxDailySessionsInput.addEventListener("change", updateDirtyState);
+
+resetDailySessionsButton.addEventListener("click", async () => {
+  const { state } = await chrome.runtime.sendMessage({ type: "RESET_DAILY_SESSIONS" });
+  updateDailySessionCount(state);
+});
 
 document.querySelector("#save").addEventListener("click", async () => {
   if (sites.length === 0) {
@@ -161,12 +178,14 @@ document.querySelector("#save").addEventListener("click", async () => {
     type: "SAVE_SETTINGS",
     enabled: enabledInput.checked,
     durationMinutes: Number(durationInput.value),
+    maxDailySessions: Number(maxDailySessionsInput.value),
     sites
   });
   sites = [...state.sites];
   savedSnapshot = currentSnapshot();
   renderSites();
   updateSummary();
+  updateDailySessionCount(state);
   updateDirtyState();
   saveFeedback.textContent = accessGranted
     ? "Aturan tersimpan dan timer sesi diatur ulang."

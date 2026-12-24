@@ -69,6 +69,20 @@
             </select>
             <span class="control-note">Timer jeda saat berpindah tab atau aplikasi.</span>
           </div>
+          <div class="daily-control">
+            <label for="max-daily-sessions">Maksimum sesi per hari</label>
+            <select id="max-daily-sessions">
+              <option value="1">1 sesi</option>
+              <option value="5">5 sesi</option>
+              <option value="6">6 sesi</option>
+              <option value="8">8 sesi</option>
+              <option value="10">10 sesi</option>
+              <option value="25">25 sesi</option>
+              <option value="50">50 sesi</option>
+            </select>
+            <span id="daily-session-count" class="control-note" aria-live="polite">Hari ini: -- sesi</span>
+            <button id="reset-daily-sessions" class="reset-button" type="button">Reset hitungan</button>
+          </div>
         </section>
 
         <section class="settings-section sites-section">

@@ -1,12 +1,17 @@
 const DEFAULT_STATE = {
   enabled: true,
   durationMinutes: 15,
+  maxDailySessions: 5,
   sites: ["crazygames.com", "playgama.com"],
   elapsedMs: 0,
   activeSince: null,
   activeTabId: null,
   sessionWindowId: null,
+  dailySessionDate: null,
+  dailySessionCount: 0,
+  dailySessionStarted: false,
   expired: false,
+  expiredReason: null,
   expiredTabId: null
 };
 
@@ -14,7 +19,36 @@ let syncQueue = Promise.resolve();
 
 async function getState() {
   const stored = await chrome.storage.local.get("guardianState");
-  return { ...DEFAULT_STATE, ...(stored.guardianState || {}) };
+  const state = { ...DEFAULT_STATE, ...(stored.guardianState || {}) };
+  const today = getLocalDateKey();
+  const dateChanged = state.dailySessionDate !== today;
+  if (dateChanged) {
+    state.dailySessionDate = today;
+    state.dailySessionCount = 0;
+    if (state.expiredReason === "daily-limit") {
+      state.expired = false;
+      state.expiredReason = null;
+      state.expiredTabId = null;
+      state.dailySessionStarted = false;
+    }
+  }
+  if (stored.guardianState?.dailySessionStarted === undefined) {
+    state.dailySessionStarted = state.elapsedMs > 0;
+  }
+  if (state.dailySessionCount < 0 || !Number.isFinite(state.dailySessionCount)) state.dailySessionCount = 0;
+  if (state.dailySessionDate !== stored.guardianState?.dailySessionDate
+      || state.dailySessionStarted !== stored.guardianState?.dailySessionStarted
+      || state.dailySessionCount !== stored.guardianState?.dailySessionCount) {
+    await saveState(state);
+  }
+  return state;
+}
+
+function getLocalDateKey() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
 }
 
 async function saveState(state) {
@@ -24,6 +58,7 @@ async function saveState(state) {
 async function recoverUnreachableExpiredSession(state) {
   if (!state.expired || state.expiredTabId !== null) return;
   state.expired = false;
+  state.expiredReason = null;
   state.elapsedMs = 0;
   state.activeSince = null;
   state.activeTabId = null;
@@ -87,8 +122,9 @@ async function getFocusedActiveTab() {
   return tab || null;
 }
 
-async function expireSession(state, tabId) {
+async function expireSession(state, tabId, reason = "duration") {
   state.expired = true;
+  state.expiredReason = reason;
   state.expiredTabId = tabId;
   state.activeSince = null;
   state.activeTabId = null;
@@ -148,6 +184,15 @@ async function syncTracking() {
   }
 
   if (isGameTab) {
+    if (!state.dailySessionStarted) {
+      const maxDailySessions = Math.max(1, Number(state.maxDailySessions) || 5);
+      if (state.dailySessionCount >= maxDailySessions) {
+        await expireSession(state, activeTab.id, "daily-limit");
+        return;
+      }
+      state.dailySessionCount += 1;
+      state.dailySessionStarted = true;
+    }
     state.activeSince = now;
     state.activeTabId = activeTab.id;
     state.sessionWindowId = activeTab.windowId;
@@ -180,7 +225,9 @@ chrome.runtime.onStartup.addListener(async () => {
   state.activeSince = null;
   state.activeTabId = null;
   state.sessionWindowId = null;
+  state.dailySessionStarted = false;
   state.expired = false;
+  state.expiredReason = null;
   state.expiredTabId = null;
   await saveState(state);
   await chrome.alarms.clear("session-expiry");
@@ -207,7 +254,9 @@ chrome.windows.onRemoved.addListener((windowId) => {
     state.activeSince = null;
     state.activeTabId = null;
     state.sessionWindowId = null;
+    state.dailySessionStarted = false;
     state.expired = false;
+    state.expiredReason = null;
     state.expiredTabId = null;
     await saveState(state);
     await chrome.alarms.clear("session-expiry");
@@ -233,12 +282,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         ...current,
         enabled: Boolean(message.enabled),
         durationMinutes: Number(message.durationMinutes),
+        maxDailySessions: Math.max(1, Number(message.maxDailySessions) || 5),
         sites,
         elapsedMs: 0,
         activeSince: null,
         activeTabId: null,
         sessionWindowId: null,
-        expired: false
+        dailySessionStarted: false,
+        expired: false,
+        expiredReason: null
       };
       if (!state.enabled && current.expiredTabId !== null) {
         try {
@@ -247,6 +299,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           // The timed-out tab may already have been closed.
         }
         state.expiredTabId = null;
+        state.expiredReason = null;
       }
       await saveState(state);
       await enqueueSync();
@@ -268,6 +321,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         state.expiredTabId = null;
         state.expired = false;
+        state.expiredReason = null;
       }
       await saveState(state);
       await enqueueSync();
@@ -286,12 +340,44 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       state.activeSince = null;
       state.activeTabId = null;
       state.sessionWindowId = null;
+      state.dailySessionStarted = false;
+      state.expiredReason = null;
       await saveState(state);
       if (sender.tab?.id !== undefined) {
         await chrome.tabs.update(sender.tab.id, { url: chrome.runtime.getURL("hub.html") });
       }
       await enqueueSync();
       sendResponse({ ok: true });
+    })();
+    return true;
+  }
+
+  if (message.type === "RESET_DAILY_SESSIONS") {
+    (async () => {
+      const state = await getState();
+      const expiredTabId = state.expiredReason === "daily-limit" ? state.expiredTabId : null;
+      state.dailySessionDate = getLocalDateKey();
+      state.dailySessionCount = 0;
+      if (expiredTabId !== null) {
+        state.expired = false;
+        state.expiredReason = null;
+        state.expiredTabId = null;
+        state.elapsedMs = 0;
+        state.activeSince = null;
+        state.activeTabId = null;
+        state.sessionWindowId = null;
+        state.dailySessionStarted = false;
+      }
+      await saveState(state);
+      if (expiredTabId !== null) {
+        try {
+          await chrome.tabs.update(expiredTabId, { url: chrome.runtime.getURL("hub.html") });
+        } catch {
+          // The warning tab may already have been closed.
+        }
+        await enqueueSync();
+      }
+      sendResponse({ state });
     })();
     return true;
   }

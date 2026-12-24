@@ -68,10 +68,16 @@ h1 { margin: 8px 0 7px; font-size: 34px; font-weight: 600; }
 h2 { margin: 5px 0 0; font-size: 20px; font-weight: 600; }
 .section-heading > p { max-width: 320px; margin: 0 0 2px; color: #75817e; font-size: 12px; line-height: 1.5; text-align: right; }
 .duration-control { display: grid; grid-template-columns: 220px minmax(160px, 240px) 1fr; align-items: center; gap: 16px; }
+.daily-control { display: grid; grid-template-columns: 220px minmax(160px, 240px) 1fr auto; align-items: center; gap: 16px; margin-top: 14px; }
 .duration-control label { font-size: 13px; font-weight: 700; }
+.daily-control label { font-size: 13px; font-weight: 700; }
 select, .add-site-form input { min-height: 42px; padding: 0 12px; border: 1px solid #cbd5d0; border-radius: 4px; color: #253531; background: #fff; font-size: 13px; }
 select:focus, .add-site-form input:focus { outline: 2px solid #16806e; outline-offset: 1px; }
 .control-note { color: #74817e; font-size: 11px; }
+.reset-button { min-height: 38px; padding: 0 11px; border: 1px solid #a44f35; border-radius: 4px; color: #94462f; background: transparent; font-size: 11px; font-weight: 700; }
+.reset-button:hover:not(:disabled) { color: #fff; background: #a44f35; }
+.reset-button:focus-visible { outline: 3px solid #e0b7a7; outline-offset: 2px; }
+.reset-button:disabled { color: #9aa5a1; border-color: #cbd5d0; cursor: default; }
 
 .add-site-form { display: flex; gap: 8px; }
 .add-site-form input { flex: 1; min-width: 0; }
@@ -113,8 +119,9 @@ select:focus, .add-site-form input:focus { outline: 2px solid #16806e; outline-o
   .master-label { grid-column: auto; }
   .overview-item { padding: 14px 12px; }
   .overview-item strong { font-size: 16px; }
-  .duration-control { grid-template-columns: 1fr 1fr; }
+  .duration-control, .daily-control { grid-template-columns: 1fr 1fr; }
   .control-note { grid-column: 1 / -1; }
+  .reset-button { justify-self: start; }
 }
 
 @media (max-width: 500px) {
@@ -125,7 +132,7 @@ select:focus, .add-site-form input:focus { outline: 2px solid #16806e; outline-o
   .overview-item strong { font-size: 14px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .section-heading > p { text-align: left; }
-  .duration-control { grid-template-columns: 1fr; gap: 9px; }
+  .duration-control, .daily-control { grid-template-columns: 1fr; gap: 9px; }
   .control-note { grid-column: auto; }
   .add-site-form { align-items: stretch; flex-direction: column; }
   .add-button { min-height: 40px; }
