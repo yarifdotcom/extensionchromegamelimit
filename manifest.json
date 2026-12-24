@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Game Time Guardian",
+  "version": "1.0.0",
+  "description": "Batasi waktu pada situs game yang dipilih.",
+  "permissions": ["storage", "tabs", "alarms", "scripting"],
+  "optional_host_permissions": ["*://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Game Time Guardian",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "admin.html",
+    "open_in_tab": true
+  }
+}

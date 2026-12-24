@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Game Time Guardian</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="panel">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PENGATURAN AKSES</p>
+          <h1>Game Time</h1>
+        </div>
+        <label class="switch" title="Aktifkan atau nonaktifkan timer">
+          <input id="enabled" type="checkbox" aria-label="Aktifkan timer">
+          <span class="switch-track"></span>
+        </label>
+      </header>
+
+      <section class="timer-strip" aria-live="polite">
+        <span class="status-dot"></span>
+        <div>
+          <span id="status">Memuat status...</span>
+          <strong id="remaining">--:--</strong>
+        </div>
+      </section>
+
+      <p class="summary" id="summary">Memuat aturan...</p>
+      <button id="manage" class="save-button" type="button">Kelola situs &amp; durasi</button>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  color-scheme: light;
+  font-family: 'DM Sans', sans-serif;
+  color: #202b30;
+  background: #f5f7f3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  width: 340px;
+  margin: 0;
+  background: #f5f7f3;
+}
+
+.panel { padding: 20px; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 17px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #66777a;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+h1 {
+  margin: 0;
+  font: 600 22px 'Space Grotesk', sans-serif;
+  letter-spacing: 0;
+}
+
+.switch { position: relative; display: inline-flex; cursor: pointer; }
+.switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.switch-track {
+  width: 44px;
+  height: 26px;
+  border-radius: 20px;
+  background: #aab5b4;
+  transition: background 160ms ease;
+}
+.switch-track::after {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  content: '';
+  transition: transform 160ms ease;
+}
+.switch input:checked + .switch-track { background: #16806e; }
+.switch input:checked + .switch-track::after { transform: translateX(18px); }
+.switch input:focus-visible + .switch-track { outline: 3px solid #a6d9cd; }
+
+.timer-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 18px;
+  border-left: 3px solid #16806e;
+  background: #e6f0eb;
+}
+.status-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: #16806e; }
+.timer-strip div { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 8px; }
+#status { color: #47615d; font-size: 12px; }
+#remaining { color: #173c36; font: 600 16px 'Space Grotesk', sans-serif; font-variant-numeric: tabular-nums; }
+
+.summary { margin: 0 0 15px; color: #637175; font-size: 12px; line-height: 1.55; }
+
+.save-button {
+  width: 100%;
+  min-height: 40px;
+  border: 0;
+  border-radius: 5px;
+  color: #fff;
+  background: #176f61;
+  font: 600 13px 'DM Sans', sans-serif;
+  cursor: pointer;
+}
+.save-button:hover { background: #12594e; }
+.save-button:focus-visible { outline: 3px solid #8cc9bb; outline-offset: 2px; }

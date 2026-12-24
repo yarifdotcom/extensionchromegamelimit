@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^python3 -m json\\.tool manifest\\.json >/dev/null && for file in background\\.js popup\\.js expired\\.js hub\\.js; do node --check \"\\$file\" \\|\\| exit 1; done$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin · Game Time Guardian</title>
+    <link rel="stylesheet" href="admin.css">
+  </head>
+  <body>
+    <div class="admin-shell">
+      <aside class="rail" aria-label="Navigasi">
+        <div class="brand-mark" aria-hidden="true">GT</div>
+        <span class="rail-label">GUARDIAN</span>
+        <span class="rail-line"></span>
+        <span class="rail-current" aria-current="page">Aturan</span>
+      </aside>
+
+      <main class="workspace">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">PANEL ADMINISTRASI</p>
+            <h1>Aturan akses</h1>
+            <p class="lede">Atur situs yang dipantau dan batas waktu untuk setiap sesi.</p>
+          </div>
+          <div class="master-control">
+            <span class="master-label">Perlindungan</span>
+            <label class="switch" title="Aktifkan atau nonaktifkan semua aturan">
+              <input id="enabled" type="checkbox" aria-label="Aktifkan perlindungan">
+              <span class="switch-track"></span>
+            </label>
+            <span id="enabled-label" class="state-label">Memuat...</span>
+          </div>
+        </header>
+
+        <section class="overview" aria-label="Ringkasan aturan">
+          <div class="overview-item">
+            <span class="overview-kicker">BATAS SESI</span>
+            <strong id="overview-duration">-- menit</strong>
+          </div>
+          <div class="overview-item">
+            <span class="overview-kicker">SITUS TERDAFTAR</span>
+            <strong id="overview-sites">--</strong>
+          </div>
+          <div class="overview-item">
+            <span class="overview-kicker">STATUS TIMER</span>
+            <strong id="overview-status">Memuat...</strong>
+          </div>
+        </section>
+
+        <section class="settings-section duration-section">
+          <div class="section-heading">
+            <div>
+              <p class="section-index">01 / DURASI</p>
+              <h2>Batas waktu sesi</h2>
+            </div>
+            <p>Waktu dihitung ketika situs terdaftar aktif di jendela Chrome.</p>
+          </div>
+          <div class="duration-control">
+            <label for="duration">Maksimum waktu bermain</label>
+            <select id="duration">
+              <option value="1">1 menit</option>
+              <option value="5">5 menit</option>
+              <option value="10">10 menit</option>
+              <option value="15">15 menit</option>
+              <option value="20">20 menit</option>
+              <option value="30">30 menit</option>
+              <option value="45">45 menit</option>
+              <option value="60">60 menit</option>
+            </select>
+            <span class="control-note">Timer jeda saat berpindah tab atau aplikasi.</span>
+          </div>
+        </section>
+
+        <section class="settings-section sites-section">
+          <div class="section-heading">
+            <div>
+              <p class="section-index">02 / DAFTAR SITUS</p>
+              <h2>Situs yang dipantau</h2>
+            </div>
+            <p>Subdomain dari domain terdaftar akan ikut dibatasi.</p>
+          </div>
+
+          <form id="add-site-form" class="add-site-form">
+            <label class="visually-hidden" for="new-site">Domain atau URL situs</label>
+            <input id="new-site" type="text" placeholder="misalnya: crazygames.com" autocomplete="url" spellcheck="false">
+            <button type="submit" class="add-button"><span aria-hidden="true">+</span> Tambah situs</button>
+          </form>
+          <p id="site-feedback" class="site-feedback" aria-live="polite"></p>
+          <div class="permission-row">
+            <p id="permission-status" class="permission-status">Izin tampilan timer belum diperiksa.</p>
+            <button id="grant-access" class="permission-button" type="button">Aktifkan timer di situs</button>
+          </div>
+          <div class="site-table-wrap">
+            <table class="site-table">
+              <thead>
+                <tr><th scope="col">DOMAIN</th><th scope="col">CAKUPAN</th><th scope="col"><span class="visually-hidden">Aksi</span></th></tr>
+              </thead>
+              <tbody id="site-rows"></tbody>
+            </table>
+            <p id="empty-sites" class="empty-state" hidden>Belum ada situs. Tambahkan domain untuk mulai menerapkan batas waktu.</p>
+          </div>
+        </section>
+
+        <footer class="save-bar">
+          <span id="save-feedback" aria-live="polite">Perubahan belum disimpan</span>
+          <button id="save" class="save-button" type="button">Simpan aturan</button>
+        </footer>
+      </main>
+    </div>
+    <script src="admin.js"></script>
+  </body>
+</html>
